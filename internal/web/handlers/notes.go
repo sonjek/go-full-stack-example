@@ -29,7 +29,7 @@ const (
 // @Failure      400     {string} string "Error message"
 // @Router       /notes [get]
 func (h *Handlers) Notes(c fiber.Ctx) error {
-	cursor, err := parseCursor(c, 0)
+	cursor, err := parseCursor(c)
 	if err != nil {
 		return sendErrorMsg(c, "Invalid cursor parameter")
 	}
@@ -53,7 +53,7 @@ func (h *Handlers) Notes(c fiber.Ctx) error {
 // @Failure      400     {string} string "Error message"
 // @Router       /notes/load-more [get]
 func (h *Handlers) LoadMoreNotes(c fiber.Ctx) error {
-	cursor, err := parseCursor(c, 0)
+	cursor, err := parseCursor(c)
 	if err != nil {
 		return sendErrorMsg(c, "Invalid cursor parameter")
 	}
@@ -219,7 +219,7 @@ func validateNote(title, body string) fieldErrors {
 	return errs
 }
 
-func parseCursor(c fiber.Ctx, defaultVal int) (int, error) {
+func parseCursor(c fiber.Ctx) (int, error) {
 	if p := c.Query("cursor"); p != "" {
 		parsed, err := strconv.Atoi(p)
 		if err != nil {
@@ -228,7 +228,7 @@ func parseCursor(c fiber.Ctx, defaultVal int) (int, error) {
 		}
 		return parsed, nil
 	}
-	return defaultVal, nil
+	return 0, nil
 }
 
 func parseNoteID(c fiber.Ctx) (int, error) {
